@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC Alert Triage &amp; Incident Case Manager — User Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#0f172a; --muted:#475569; --line:#dbe3ee; --accent:#1d4ed8; --soft:#eff4ff; --crit:#dc2626; --high:#ea580c; --med:#ca8a04; --low:#2563eb; --ok:#059669; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); color: #0b2a6b; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; color: #0b2a6b; }
+  h4 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.4pt; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.6pt; page-break-inside: avoid; }
+  th { background: #0b2a6b; color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .section { page-break-before: always; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 18mm 4mm 6mm; }
+  .cover .band { background: linear-gradient(135deg, #0b1f4d, #1d4ed8 60%, #0891b2); color: #fff; border-radius: 16px; padding: 28px 30px; }
+  .cover .kicker { font-size: 9pt; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
+  .cover .sub { font-size: 12.5pt; opacity: .95; margin-top: 8px; }
+  .cover img { width: 100%; border-radius: 10px; border: 1px solid var(--line); margin-top: 18px; }
+  .meta { color: var(--muted); font-size: 9.5pt; }
+  .figure { margin: 10px 0 14px; page-break-inside: avoid; }
+  .figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  .figure .cap { font-size: 8.8pt; color: var(--muted); margin-top: 4px; }
+  .callout { border-left: 4px solid var(--accent); background: var(--soft); padding: 8px 12px; border-radius: 6px; margin: 10px 0; page-break-inside: avoid; }
+  .callout.warn { border-color: #d97706; background: #fffbeb; }
+  .callout.ok { border-color: var(--ok); background: #ecfdf5; }
+  .steps { counter-reset: s; list-style: none; margin-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 30px; margin: 6px 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 21px; height: 21px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; page-break-inside: avoid; }
+  .card b.t { display: block; color: #0b2a6b; margin-bottom: 3px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 8.6pt; font-weight: 700; color: #fff; }
+  .flow { display: flex; align-items: stretch; gap: 6px; margin: 10px 0; page-break-inside: avoid; }
+  .flow div { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: #f8fafc; font-size: 9pt; }
+  .flow div b { display: block; color: #0b2a6b; font-size: 9.6pt; }
+  .flow span { align-self: center; color: var(--muted); font-weight: 700; }
+  .toc li { margin: 3px 0; }
+  h2, h3, h4 { break-after: avoid-page; page-break-after: avoid; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div>
+    <div class="band">
+      <div class="kicker">UEL / EUE · Year 2 CyberOps · Project 1</div>
+      <h1>SOC Alert Triage &amp; Incident Case Manager</h1>
+      <div class="sub">User guide — what the application does, how it works, and how to use every screen</div>
+    </div>
+    <img src="images/01_overview.jpg" alt="Overview screen">
+  </div>
+  <div class="meta">
+    Version: December 2026 · Runs 100% offline on synthetic data · Python + Streamlit + SQLite<br>
+    Live demo: https://soc-alert-triage-manager.streamlit.app · Local: http://localhost:8501
+  </div>
+</div>
+
+<!-- ============================ CONTENTS ============================ -->
+<div class="section">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li>What the application is and the problem it solves</li>
+    <li>Quick start — install, run, and your first five minutes</li>
+    <li>Getting data in — four ways, including a new random dataset every time</li>
+    <li>The screen layout — sidebar, header and KPI command bar</li>
+    <li>Tab 1 — SOC Executive Overview &amp; KPIs</li>
+    <li>Tab 2 — Alert Triage &amp; Entity Inspector</li>
+    <li>Tab 3 — Incident Case Manager &amp; Attack Timeline</li>
+    <li>Tab 4 — Audit Log &amp; Data Health</li>
+    <li>How it works inside — architecture, data flow and the rules it applies</li>
+    <li>Why the app does not read Windows Event Viewer directly</li>
+    <li>Testing — how the requirements are verified</li>
+    <li>Five-minute presentation script and team roles</li>
+    <li>Troubleshooting and FAQ</li>
+    <li>Glossary</li>
+  </ol>
+
+  <h2 style="margin-top:22px">1. What the application is</h2>
+  <p>A <b>Security Operations Centre (SOC)</b> receives thousands of alerts a day from different security tools: email gateways, endpoint protection (EDR), firewalls, intrusion detection (IDS), VPN gateways and Windows security logs. Most are harmless, and real attacks often look like a few unrelated low or medium alerts. Analysts suffer from <b>alert fatigue</b>.</p>
+  <p>This application is a local SOC workstation that takes an analyst from raw alerts to a board-ready incident report:</p>
+  <div class="flow">
+    <div><b>1 · Ingest</b>Validate CSV/JSON alerts, normalise times to UTC, fingerprint each record with SHA-256.</div><span>→</span>
+    <div><b>2 · Correlate</b>Group alerts that share a host, user or IP within a time window.</div><span>→</span>
+    <div><b>3 · Triage</b>Use MITRE ATT&amp;CK mapping and false-positive checklists to decide True / False Positive.</div><span>→</span>
+    <div><b>4 · Investigate</b>Build an incident case with an explainable risk score and an attack timeline.</div><span>→</span>
+    <div><b>5 · Report</b>Export a technical dossier and a one-page executive brief.</div>
+  </div>
+  <p>Every action is written to a <b>tamper-evident audit log</b>, so the investigation has a chain of custody.</p>
+  <div class="callout"><b>Safety boundaries (brief section 1C).</b> The app makes no network calls, uses only synthetic data (fictional users and hosts, RFC 5737 / RFC 1918 IP addresses) and never blocks or isolates anything automatically. It recommends; the analyst decides (<i>human in the loop</i>).</div>
+</div>
+
+<!-- ============================ QUICK START ============================ -->
+<div class="section">
+  <h2>2. Quick start</h2>
+  <h3>Option A — use the online demo</h3>
+  <p>Open <code>https://soc-alert-triage-manager.streamlit.app</code>. Nothing to install. The hosted app goes to sleep when unused, and its data resets when it wakes up, so simply generate a new dataset.</p>
+
+  <h3>Option B — run it on your own computer (Windows)</h3>
+  <ol class="steps">
+    <li>Install <b>Python 3.10 or newer</b> from python.org (tick “Add Python to PATH”).</li>
+    <li>Open the project folder (the one containing <code>app.py</code>) and double-click <code>install_dependencies.bat</code>. It creates a private <code>.venv</code> folder and installs Streamlit, Pandas, Plotly and pytest.</li>
+    <li>Double-click <code>run_app.bat</code>. Your browser opens at <code>http://localhost:8501</code>.</li>
+  </ol>
+  <p>The same steps from PowerShell:</p>
+<pre>py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py</pre>
+  <p>On macOS / Linux use <code>python3 -m venv .venv</code>, <code>.venv/bin/pip install -r requirements.txt</code> and <code>.venv/bin/streamlit run app.py</code>.</p>
+
+  <h3>Your first five minutes</h3>
+  <ol class="steps">
+    <li>In the sidebar, type your name in <b>Active analyst name</b>. Every decision you make is recorded under this name.</li>
+    <li>Click <b>🎲 Generate new dataset</b>. Between 30 and 37 new synthetic alerts appear, and the KPI bar fills up.</li>
+    <li>On <b>Overview</b>, scroll to <b>Suggested incident clusters</b>. Find the cluster for <code>FIN-LAPTOP-12</code> / <code>a.hassan</code> (the 5-stage attack) and click <b>Promote to case</b>.</li>
+    <li>Open <b>Alert Triage</b>, click a row, read the MITRE mapping and checklist, and save a verdict.</li>
+    <li>Open <b>Incident Case Manager</b> to see the risk score, the attack timeline and the reports.</li>
+    <li>Open <b>Audit Log</b>: every step you just took is listed and the hash chain shows as verified.</li>
+  </ol>
+</div>
+
+<!-- ============================ DATA ============================ -->
+<div class="section">
+  <h2>3. Getting data in</h2>
+  <p>All data intake is in the sidebar, under <b>Data intake</b>.</p>
+  <table>
+    <tr><th style="width:27%">Button</th><th>What it does</th><th style="width:26%">When to use it</th></tr>
+    <tr><td><b>🎲 Generate new dataset</b></td><td>Builds a <b>brand-new</b> synthetic dataset every click: new alert IDs (<code>GEN-YYMMDDHHMMSS-NNN</code>), times relative to now, a new attacker IP and attack timing, and a different mix of noise and false positives. A download button then offers the generated CSV.</td><td>Normal use, practice, and live demos. You never see the same data twice.</td></tr>
+    <tr><td><b>☐ Clear current alerts &amp; cases first</b></td><td>When ticked, the generator empties alerts, cases and notes before importing. The audit trail is always kept.</td><td>Start each practice round on a clean workspace.</td></tr>
+    <tr><td><b>📘 Load reference dataset (36 alerts)</b></td><td>Loads the fixed file <code>data/synthetic_alerts.csv</code> (alerts ALT-1001 … ALT-1036).</td><td>When you need repeatable results, e.g. the acceptance tests TC-01…TC-07.</td></tr>
+    <tr><td><b>🧪 Test validation (malformed file)</b></td><td>Imports <code>data/malformed_alerts_demo.csv</code>, which is missing <code>source</code> and <code>severity_hint</code>. The import is rejected with a clear message and nothing is written.</td><td>Demo step 1 and test case TC-02.</td></tr>
+    <tr><td><b>Upload alert files</b> + <b>Import</b></td><td>Import one or more of your own CSV or JSON files.</td><td>Instructor-provided or team-made datasets.</td></tr>
+  </table>
+
+  <h3>What every generated dataset contains (always meets the brief)</h3>
+  <table>
+    <tr><th>Part</th><th>Details</th></tr>
+    <tr><td>5-stage attack chain</td><td>User <code>a.hassan</code> on host <code>FIN-LAPTOP-12</code>, within 45 minutes: Phishing_Attachment_Exec → PowerShell_Encoded_Cmd → Privilege_Escalation (Windows Event ID 4672) → Lateral_Movement_SMB (Event ID 5140) → Suspicious_DNS_Beacon (command-and-control).</td></tr>
+    <tr><td>Brute-force noise</td><td>4–6 failed RDP logons (Windows Event ID 4625) from one external address against one account within minutes.</td></tr>
+    <tr><td>Background alerts</td><td>13–16 unrelated alerts from the six sensors named in the brief: Firewall, EDR, Windows_Security, VPN_Gateway, IDS, Email_Gateway.</td></tr>
+    <tr><td>False positives</td><td>4–6 authorised admin activities (backups, approved scanner, signed scripts) marked “FALSE POSITIVE”.</td></tr>
+    <tr><td>Edge cases</td><td>One missing timestamp, one unparseable timestamp (“yesterday after lunch”), one row with blank username and IP, one with a blank host.</td></tr>
+    <tr><td>Safe addresses only</td><td>External: 192.0.2.x, 198.51.100.x, 203.0.113.x (RFC 5737). Internal: 10.20.x.x (RFC 1918).</td></tr>
+  </table>
+
+  <div class="keep"><h3>File format for your own data</h3>
+  <table>
+    <tr><th>Column</th><th>Required?</th><th>Example</th><th>What the app does with it</th></tr>
+    <tr><td><code>alert_id</code></td><td>Yes</td><td>ALT-1001</td><td>Unique key. A duplicate ID is skipped, so earlier analyst work is never overwritten.</td></tr>
+    <tr><td><code>timestamp</code></td><td>Yes</td><td>2026-12-07T08:00:00Z</td><td>Converted to UTC <code>YYYY-MM-DDTHH:MM:SSZ</code>. If blank or invalid the row is kept, flagged <code>timestamp_valid = 0</code>, and shown separately in timelines.</td></tr>
+    <tr><td><code>source</code></td><td>Yes</td><td>EDR</td><td>The sensor that raised the alert.</td></tr>
+    <tr><td><code>event_type</code></td><td>Yes</td><td>PowerShell_Encoded_Cmd</td><td>Looked up in the MITRE knowledge base (not case-sensitive).</td></tr>
+    <tr><td><code>description</code></td><td>Yes</td><td>Encoded PowerShell…</td><td>Shown in the inspector and reports.</td></tr>
+    <tr><td><code>severity_hint</code></td><td>Yes</td><td>High</td><td>Low / Medium / High / Critical; sets the SLA target.</td></tr>
+    <tr><td><code>username</code></td><td>No</td><td>a.hassan</td><td>Trimmed; blank becomes “Unknown”.</td></tr>
+    <tr><td><code>host</code></td><td>No</td><td>FIN-LAPTOP-12</td><td>Upper-cased for reliable correlation; blank becomes “UNKNOWN”.</td></tr>
+    <tr><td><code>source_ip</code></td><td>No</td><td>198.51.100.41</td><td>Syntax-checked; invalid values are kept and flagged.</td></tr>
+  </table></div>
+  <p>JSON files use the same field names, as a list of objects.</p>
+</div>
+
+<!-- ============================ LAYOUT ============================ -->
+<div class="section">
+  <h2>4. The screen layout</h2>
+  <div class="figure"><img src="images/01_overview.jpg" alt="Main screen"><div class="cap">Figure 1 — Sidebar (left), header and KPI command bar (top), workspace tabs (middle).</div></div>
+
+  <h3>Sidebar</h3>
+  <ul>
+    <li><b>Active analyst name</b> — who is working. Attributed to every decision, note, link and export.</li>
+    <li><b>Data intake</b> — the buttons described in section 3.</li>
+    <li><b>Live refresh</b> — Off / 15 / 30 / 60 s (default 30 s). The KPI bar and the Overview charts re-read the database on this timer; forms you are typing in are never interrupted.</li>
+    <li><b>Critical assets</b> — comma-separated hostnames (default <code>FIN-SRV-01, DC-01, DB-PROD-01</code>). Any case that touches one of these hosts gets +15 risk points. Change it and every case score updates instantly.</li>
+    <li><b>🎬 5-minute demo script</b> and <b>📖 How scoring &amp; SLAs work</b> — built-in help.</li>
+    <li><b>🗄️ Database maintenance</b> — tick the confirmation box, then reset alerts, cases and notes. The audit trail is kept and records the reset.</li>
+  </ul>
+
+  <h3>Header</h3>
+  <p>Shows the app name and four status pills: <b>Offline mode</b>, <b>Synthetic data</b>, <b>Audit chain verified</b> (turns red if the audit log was tampered with) and the active analyst.</p>
+
+  <h3>KPI command bar — visible on every tab</h3>
+  <table>
+    <tr><th>Card</th><th>Meaning</th></tr>
+    <tr><td>Total alerts</td><td>All alerts in the database; the sub-line shows how many are High or Critical.</td></tr>
+    <tr><td>Triage queue</td><td>Alerts still “Unclassified”, i.e. work waiting for an analyst.</td></tr>
+    <tr><td>True positives</td><td>Alerts confirmed malicious by an analyst.</td></tr>
+    <tr><td>Open cases</td><td>Cases not yet Resolved or Closed.</td></tr>
+    <tr><td>P1 critical cases</td><td>Cases with a risk score of 75 or more.</td></tr>
+    <tr><td>SLA breached</td><td>Alerts whose first-response deadline passed without a response; also shows At Risk and On Track counts.</td></tr>
+  </table>
+  <p>Below the bar, green and red messages confirm the result of your last action (for example “Imported 34 of 34 records”). After an import, <b>Data quality summary</b> lists valid rows, duplicates, blank fields, bad timestamps and invalid IPs.</p>
+</div>
+
+<!-- ============================ TAB 1 ============================ -->
+<div class="section">
+  <h2>5. Tab 1 — SOC Executive Overview &amp; KPIs</h2>
+  <p><b>Purpose:</b> see the whole situation at a glance and let the correlation engine point you to likely incidents.</p>
+  <p>A green dot at the top right shows <b>Last updated … · auto-refresh every 30 s</b>: everything on this tab down to the clusters re-reads the database on that timer (set it in the sidebar under <b>Live analytics</b>).</p>
+  <div class="figure"><img src="images/02_overview_charts.jpg" alt="Overview charts"><div class="cap">Figure 2 — Verdict breakdown, response time vs SLA target, analyst activity and alerts over time.</div></div>
+  <table>
+    <tr><th style="width:30%">Tile / chart</th><th>How to read it</th></tr>
+    <tr><td>Triage progress</td><td>Big percentage of alerts that already have a verdict (True Positive, False Positive or Needs Review). Turns yellow at 25 % and green at 75 %.</td></tr>
+    <tr><td>Mean time to respond (MTTR)</td><td>Average time from import to an analyst's first action on an alert (a verdict, a status or severity change, or linking it to a case). The caption shows how many alerts were acted on, how many are still waiting and the % answered inside their SLA target; the colour is green (≥ 90 % inside SLA), yellow (≥ 70 %) or red. <b>Longest wait now</b> keeps growing live until someone acts.</td></tr>
+    <tr><td>Average alerts / sensors per case</td><td>Two gauges: green = small or simple case, yellow = medium, red = large or strongly corroborated case.</td></tr>
+    <tr><td>Verdict breakdown</td><td>Pie with the percentage of each verdict. Grey = still Unclassified.</td></tr>
+    <tr><td>Response time vs SLA target</td><td>For each severity, the grey bar is the SLA target and the coloured bar the actual average response: green = inside target, red = too slow.</td></tr>
+    <tr><td>Analyst activity</td><td>Actions per analyst from the audit trail (decisions, notes, case links, pivots).</td></tr>
+    <tr><td>Alerts over time</td><td>Alerts per hour, stacked by severity. The legend shows the <b>total per severity</b>, e.g. “Critical (16)”.</td></tr>
+    <tr><td>MITRE ATT&amp;CK tactic coverage</td><td>Alerts per attack stage, in kill-chain order. Late stages (Lateral Movement, Command and Control) are the most worrying.</td></tr>
+    <tr><td>SLA response status · investigation status</td><td>On Track / At Risk / Breached / Met, and New / In Progress / Escalated / Closed totals.</td></tr>
+    <tr><td>Most targeted hosts / accounts</td><td>The entities that appear in the most alerts.</td></tr>
+  </table>
+  <div class="figure"><img src="images/02b_overview_lower.jpg" alt="Overview lower charts"><div class="cap">Figure 3 — MITRE tactic coverage, SLA and investigation status, most targeted hosts and accounts.</div></div>
+
+  <h3>Suggested incident clusters (Smart correlation, SF-1)</h3>
+  <div class="figure"><img src="images/03_clusters.jpg" alt="Clusters"><div class="cap">Figure 4 — A suggested cluster with the reason it was grouped, its projected score and the alert sequence.</div></div></div>
+  <ol class="steps">
+    <li>Set the <b>Correlation time window</b> slider (default 60 minutes). All alerts in a cluster must fall inside this window.</li>
+    <li>Read each card: severity badge, the shared entities (Host / IP / User), the time span, <b>💡 Why grouped</b> and the <b>projected score</b> the case would get.</li>
+    <li>Open <b>View N alerts in this cluster</b> to see the event sequence and the table of alerts.</li>
+    <li>Only the <b>top 10</b> clusters are listed; use the <b>Show all</b> switch for the rest. Suggestions that mostly repeat alerts already shown above are hidden automatically.</li>
+    <li>If the grouping makes sense, click <b>Promote to case</b>. A case (ID format <code>INC-2026-001</code>) is created with those alerts linked, and its alerts leave the suggestion list.</li>
+  </ol>
+  <div class="callout">Only <b>unlinked</b> alerts with a <b>valid timestamp</b> are considered, because an alert without a provable time cannot be placed in a sequence. When the same alerts share host, user and IP, the app shows one card that lists all three.</div>
+</div>
+
+<!-- ============================ TAB 2 ============================ -->
+<div class="section">
+  <h2>6. Tab 2 — Alert Triage &amp; Entity Inspector</h2>
+  <p><b>Purpose:</b> work through alerts one by one: find them, understand them, decide, and record the decision.</p>
+  <div class="figure"><img src="images/04_triage_filters.jpg" alt="Filters"><div class="cap">Figure 5 — The filter panel. All filters combine (logical AND).</div></div>
+  <h3>Filter the queue (FR-2)</h3>
+  <ul>
+    <li><b>Keyword</b> searches the alert ID, event, description, host, user and IP.</li>
+    <li><b>Host, Username, Source IP, Severity, Classification, Status</b> narrow the list; “All” means no filter.</li>
+    <li><b>Date range (UTC)</b> — the full range means no date filter. Narrowing it hides alerts whose timestamp is missing or invalid.</li>
+    <li><b>Clear filters</b> resets everything. The four counters underneath update live (matching, High/Critical, Unclassified, SLA breaches).</li>
+  </ul>
+  <p><i>Example (test case TC-03):</i> Host = FIN-LAPTOP-12 and Severity = High shows exactly the matching alerts.</p>
+
+  <div class="figure"><img src="images/05_triage_queue.jpg" alt="Queue and inspector"><div class="cap">Figure 6 — Alert queue (left) and Alert inspector (right).</div></div>
+  <div class="keep"><h3>Alert queue</h3>
+  <p>Colour-coded severity (🔴 Critical, 🟠 High, 🟡 Medium, 🔵 Low), verdict, workflow status, SLA status and linked case. <b>Click a row</b> to open it in the inspector, or pick an alert from the drop-down above the inspector.</p></div>
+  <h3>Alert inspector</h3>
+  <p>The header card shows the event, sensor, badges, the full description and the <b>SLA countdown</b> (target, due time, minutes left). Four sections below it:</p>
+  <table>
+    <tr><th style="width:24%">Section</th><th>How to use it</th></tr>
+    <tr><td>🧭 Pivot (SF-4)</td><td>Click the full-width <b>🖥️ Host</b>, <b>👤 User</b> or <b>🌐 IP</b> button. The app shows the <b>blast radius</b>: every alert connected to that entity across the whole dataset, plus the hosts and accounts touched. Use it to spot lateral movement or a compromised account.</td></tr>
+    <tr><td>🎯 MITRE (SF-2)</td><td>The MITRE ATT&amp;CK tactic and technique, a 3-step checklist to rule out a false positive (tick each step; a progress bar tracks it), and advisory containment steps.</td></tr>
+    <tr><td>✅ Decide (FR-3)</td><td>Choose the verdict (Unclassified / True Positive / False Positive / Needs Review), the analyst severity and the workflow status (New / In Progress / Escalated / Closed), then <b>💾 Save triage decision</b>. Add notes typed as Triage Finding, Escalation or Containment Advice.</td></tr>
+    <tr><td>🔐 Evidence</td><td>The SHA-256 fingerprint of the original record, the original and normalised timestamps, the unchanged raw record, and the note history.</td></tr>
+  </table>
+  <div class="figure"><img src="images/06_playbook.jpg" alt="Playbook"><div class="cap">Figure 7 — MITRE mapping and the false-positive verification checklist.</div></div>
+  <div class="callout ok">Saving a verdict, changing severity or status, or linking the alert to a case records the alert's <b>first response</b> time, which stops its SLA clock. If the alert belongs to a case, the case score is recalculated immediately.</div>
+</div>
+
+<!-- ============================ TAB 3 ============================ -->
+<div class="section">
+  <h2>7. Tab 3 — Incident Case Manager &amp; Attack Timeline</h2>
+  <p><b>Purpose:</b> group related alerts into an incident, understand its priority, rebuild what happened, and report it.</p>
+  <div class="figure"><img src="images/07_case_register.jpg" alt="Case register"><div class="cap">Figure 8 — Case register, sorted by risk, and the case picker.</div></div>
+  <h3>Create and open cases (FR-4)</h3>
+  <ul>
+    <li><b>Promote a cluster</b> on the Overview tab (fastest), or open <b>➕ Create a new incident case manually</b>, enter a title and owner, pick alerts and click <b>Create incident case</b>.</li>
+    <li>The <b>Incident cases</b> table lists every case with priority, score bar, status and owner. Choose one in <b>Open case</b>.</li>
+  </ul>
+  <div class="figure"><img src="images/08_case_score.jpg" alt="Case score"><div class="cap">Figure 9 — Case header, priority gauge and the waterfall chart that explains every point.</div></div>
+  <h3>Case priority score (SF-3)</h3>
+  <p>The gauge shows the 0–100 score and its tier. The waterfall chart shows exactly where each point comes from, so managers can trust the ranking:</p>
+  <table>
+    <tr><th>Component</th><th>Points</th></tr>
+    <tr><td>Base severity weight (highest alert in the case)</td><td>Critical 40 · High 30 · Medium 15 · Low 5</td></tr>
+    <tr><td>Extra alerts</td><td>+5 for each alert after the first (max +20)</td></tr>
+    <tr><td>Multi-source diversity</td><td>+10 if alerts come from 2 or more different sensors</td></tr>
+    <tr><td>True-positive verification</td><td>+15 if any alert is True Positive; −20 if all are False Positive</td></tr>
+    <tr><td>Critical asset host</td><td>+15 if any host is in the sidebar's critical-asset list</td></tr>
+    <tr><td><b>Tier</b></td><td><span class="pill" style="background:var(--crit)">P1 ≥ 75</span> <span class="pill" style="background:var(--high)">P2 ≥ 50</span> <span class="pill" style="background:var(--med)">P3 ≥ 25</span> <span class="pill" style="background:var(--low)">P4 &lt; 25</span></td></tr>
+  </table>
+  <p><i>Example:</i> the 5-stage chain scores 40 (Critical) + 20 (4 extra alerts) + 10 (several sensors) = <b>70, P2</b>. Marking one alert True Positive adds 15, giving <b>85, P1</b>.</p>
+
+  <div class="figure"><img src="images/09_timeline.jpg" alt="Timeline"><div class="cap">Figure 10 — Kill-chain progression and the visual attack timeline.</div></div>
+  <h3>Case sections</h3>
+  <table>
+    <tr><th style="width:24%">Section</th><th>How to use it</th></tr>
+    <tr><td>🕒 Attack timeline (FR-5)</td><td>The <b>kill-chain strip</b> shows the MITRE stages reached, in order. Below it, every alert and case note appears in time order. Records with a missing or invalid timestamp appear in an amber <b>Data gap</b> box instead of being given a guessed position.</td></tr>
+    <tr><td>🧩 Linked evidence</td><td>Table of linked alerts with MITRE technique and SHA-256 hash; download as CSV.</td></tr>
+    <tr><td>📝 Case notes</td><td>Add typed, timestamped notes. They appear in the timeline straight away.</td></tr>
+    <tr><td>⚙️ Manage case</td><td>Change status (Open → In Progress → Escalated → Resolved → Closed), owner and next review action; link more unassigned alerts or unlink one. The score is recalculated automatically.</td></tr>
+    <tr><td>📤 Reports (SF-6)</td><td>Click <b>Generate</b>, then <b>⬇️ Download</b>. Every export is built from live data and recorded in the audit trail.</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3 style="margin-top:0">Reports</h3>
+  <div class="figure"><img src="images/10_reports.jpg" alt="Reports"><div class="cap">Figure 11 — The four report types.</div></div>
+  <table>
+    <tr><th style="width:30%">Report</th><th>Contents and audience</th></tr>
+    <tr><td>👔 Executive Incident Brief (HTML)</td><td>One page for leadership: incident headline, business risk rating, affected assets and users, score breakdown, business impact, attack sequence with MITRE stages, and recommended next actions. A preview appears inside the app. Print it to PDF from the browser.</td></tr>
+    <tr><td>🛠️ Technical Dossier (HTML)</td><td>For investigators: case metadata, score breakdown, linked alerts with SHA-256 hashes, data-gap records, the full timeline, notes and the case's audit history.</td></tr>
+    <tr><td>📄 Technical Dossier (Markdown)</td><td>The same dossier for tickets, wikis or Git.</td></tr>
+    <tr><td>🧾 Technical Dossier (JSON)</td><td>Machine-readable version for other tools.</td></tr>
+  </table>
+  <div class="figure"><img src="images/12_executive_brief.png" alt="Executive brief" style="width:82%;margin:auto"><div class="cap" style="text-align:center">Figure 12 — An Executive Incident Brief generated from a random dataset (5-stage chain, one True Positive → 85/100, P1).</div></div>
+</div>
+
+<!-- ============================ TAB 4 ============================ -->
+<div class="section">
+  <h2>8. Tab 4 — Audit Log &amp; Data Health</h2>
+  <p><b>Purpose:</b> prove the investigation is trustworthy, and show the quality of the evidence.</p>
+  <div class="figure"><img src="images/11_audit.jpg" alt="Audit"><div class="cap">Figure 13 — Integrity banner, data-health metrics and problem records.</div></div>
+  <h3>Integrity banner (SF-5)</h3>
+  <p>Green “Audit trail intact — N events verified” means every audit entry still matches its SHA-256 hash and links correctly to the entry before it. If anyone edits or deletes a row directly in the database, the banner turns red and names the first broken entry.</p>
+  <h3>Data health</h3>
+  <p>Shows the number of evidence records, the percentage that are clean, and counts of bad timestamps, blank optional fields and malformed IPs, followed by a table of the affected records. Problem records are <b>kept</b>, never silently dropped.</p>
+  <h3>Analyst audit trail</h3>
+  <p>Every import, classification change, severity override, note, case creation, link, unlink, pivot, cluster promotion, reset and export, with timestamp, analyst, entity, <b>old value</b>, <b>new value</b> and entry hash. Search with free text or filter by action type. The table is read-only.</p>
+  <p><i>Example (test case TC-04):</i> after classifying ALT-1004 as True Positive, search “ALT-1004” to see an UPDATE_ALERT entry with the old value (Unclassified), the new value (True Positive), the analyst and the time, and it is still there after restarting the app.</p>
+</div>
+
+<!-- ============================ INTERNALS ============================ -->
+<div class="section">
+  <h2>9. How it works inside</h2>
+  <h3>Architecture</h3>
+  <p>The five module names from the brief sit at the top of the project. Each is a short file listing the functions it provides; the detailed code is in <code>core/</code> and the screens are in <code>ui/</code>.</p>
+  <table>
+    <tr><th style="width:27%">File</th><th>Responsibility</th><th style="width:24%">Owner (brief role)</th></tr>
+    <tr><td><code>app.py</code>, <code>ui/actions.py</code>, <code>ui/settings.py</code></td><td>Page layout and integration: sidebar, header, KPI bar, four tabs</td><td>Member 1 — structure &amp; integration</td></tr>
+    <tr><td><code>ingestion.py</code></td><td>CSV/JSON parsing, validation, normalisation, SHA-256, MITRE tagging, random dataset generator</td><td>Member 2 — import &amp; validation</td></tr>
+    <tr><td><code>triage_logic.py</code></td><td>Separate filter functions (date, severity, host, user, classification), combined filter, SLA evaluation</td><td>Member 3 — filtering &amp; classification</td></tr>
+    <tr><td><code>correlation_engine.py</code></td><td>Clustering, entity pivot, risk score, MITRE playbooks</td><td>Member 3</td></tr>
+    <tr><td><code>knowledge_base/mitre_playbooks.json</code></td><td>10 offline playbooks: tactic, technique, 3 false-positive checks, 2 containment steps, name aliases</td><td>Member 3</td></tr>
+    <tr><td><code>case_manager.py</code></td><td>Cases, links, notes, timeline, report exports</td><td>Member 4 — cases, storage &amp; export</td></tr>
+    <tr><td><code>database.py</code></td><td>SQLite tables, audit hash chain, SLA calculation</td><td>Member 4</td></tr>
+    <tr><td><code>ui/</code> screens, <code>tests/test_suite.py</code>, <code>docs/</code></td><td>One file per tab, the 32 automated tests, documentation</td><td>Member 5 — interface &amp; tests</td></tr>
+  </table>
+  <div class="flow">
+    <div><b>Browser</b>You click a button</div><span>→</span>
+    <div><b>app.py + ui/</b>Streamlit reruns the page script</div><span>→</span>
+    <div><b>Brief modules</b>e.g. triage_logic.filter_alerts</div><span>→</span>
+    <div><b>core/</b>Rules and SQL</div><span>→</span>
+    <div><b>soc_triage.db</b>SQLite file + audit_log</div>
+  </div>
+
+  <h3>Database (five tables)</h3>
+  <table>
+    <tr><th style="width:18%">Table</th><th>What it stores</th></tr>
+    <tr><td><code>alerts</code></td><td>Normalised alert fields, original and normalised timestamp, validity flag, analyst severity, classification, status, MITRE tactic/technique, SHA-256 hash, raw record JSON, ingest/update times, SLA due and first-response times.</td></tr>
+    <tr><td><code>cases</code></td><td>Case ID, title, owner, status, priority score and tier, score breakdown, executive summary, next review action, timestamps.</td></tr>
+    <tr><td><code>case_alerts</code></td><td>Which alerts belong to which case (unique pair), who linked them and when.</td></tr>
+    <tr><td><code>notes</code></td><td>Alert or case notes with author, type, text and time.</td></tr>
+    <tr><td><code>audit_log</code></td><td>Append-only history: time, analyst, entity, action, old value, new value, previous hash, entry hash.</td></tr>
+  </table>
+
+  <h3>Rules the app applies</h3>
+  <table>
+    <tr><th style="width:24%">Topic</th><th>Rule</th></tr>
+    <tr><td>Evidence hash</td><td>Each original record is saved as JSON and fingerprinted with SHA-256, so anyone can recompute the hash and prove the record was not altered.</td></tr>
+    <tr><td>Duplicates</td><td>An alert ID that already exists is skipped and counted, so analyst decisions are never overwritten.</td></tr>
+    <tr><td>MITRE mapping</td><td><code>event_type</code> is matched against the 10 playbooks and their aliases, ignoring case. For example, <code>PowerShell_Encoded_Cmd</code> and <code>suspicious_powershell</code> both map to Execution / T1059.001. Unknown types show “Unmapped”.</td></tr>
+    <tr><td>SLA targets</td><td>First response due after Critical 15 min · High 1 h · Medium 4 h · Low 24 h, counted from import time. <i>At Risk</i> when the time left is at most 15 minutes (or 25 % of the target, if that is shorter); <i>Breached</i> after the deadline; <i>Met</i> if answered in time.</td></tr>
+    <tr><td>Correlation</td><td>For each host, user and IP, unlinked timestamp-valid alerts are grouped when the whole group fits inside the chosen window (minimum 2 alerts).</td></tr>
+    <tr><td>Blast radius</td><td>Starting from one entity, the app follows shared hosts, users, IPs and case links until no new alerts are found.</td></tr>
+    <tr><td>Audit chain</td><td>Each audit entry's hash covers its contents plus the previous entry's hash. Database triggers block UPDATE and DELETE on the table. Verification recomputes the whole chain.</td></tr>
+  </table>
+</div>
+
+<!-- ============================ EVENT VIEWER ============================ -->
+<div class="section">
+  <h2>10. Why the app does not read Windows Event Viewer directly</h2>
+  <p>Reading the real Windows Event Viewer on your computer was considered, but the project brief rules it out:</p>
+  <ul>
+    <li><b>Project 1, section C (page 5):</b> “Use synthetic CSV/JSON alerts … No connection to real security systems.” Windows Event Viewer is a real log source.</li>
+    <li><b>Common requirements, section 3.3 (page 4):</b> use synthetic datasets only and do not use real data. Real event logs contain your real account name, computer name and IP addresses.</li>
+    <li><b>Project 8 (page 25):</b> even the Windows Event Log project says “use instructor-provided CSV exports rather than collecting live Windows event channels.” Windows log analysis is a separate project, and section 4 says projects should not be treated as interchangeable.</li>
+    <li><b>Practical limits.</b> The Security log can only be read by an Administrator, and the hosted demo runs on Linux, which has no Event Viewer.</li>
+  </ul>
+  <p><b>Answer: Event Viewer integration is not required for Project 1, and should not be added.</b></p>
+  <div class="callout ok"><b>What the app does instead.</b> The <b>🎲 Generate new dataset</b> button creates realistic Windows-style telemetry that is entirely invented. Windows_Security alerts quote the real Event Viewer event IDs analysts look for, so the data reads like genuine Windows logs while staying compliant.</div>
+  <table>
+    <tr><th style="width:16%">Event ID</th><th>Windows meaning</th><th style="width:34%">Used in the generated data for</th></tr>
+    <tr><td>4625</td><td>An account failed to log on</td><td>Brute-force burst (logon type 10 = RDP)</td></tr>
+    <tr><td>4672</td><td>Special privileges assigned to new logon</td><td>Attack stage 3 and an admin false positive</td></tr>
+    <tr><td>4732</td><td>Member added to a security-enabled local group</td><td>Unauthorised local-admin noise alerts</td></tr>
+    <tr><td>5140</td><td>A network share object was accessed</td><td>Attack stage 4 (ADMIN$ share, lateral movement)</td></tr>
+    <tr><td>4104</td><td>PowerShell script block logging</td><td>Attack stage 2 (encoded PowerShell)</td></tr>
+  </table>
+  <p class="small">If your instructor later permits real logs, the right approach is to export them, replace every name and address with fictional values, and import the result as a CSV file using the format in section 3.</p>
+</div>
+
+<!-- ============================ TESTS ============================ -->
+<div class="section">
+  <h2>11. Testing — how the requirements are verified</h2>
+  <p>Run all 32 automated tests (each uses its own temporary database, so your data is never touched):</p>
+<pre>.\.venv\Scripts\python.exe -m pytest -v</pre>
+  <table>
+    <tr><th style="width:10%">Test</th><th>What it proves</th></tr>
+    <tr><td>TC-01</td><td>Exact 30-record CSV and JSON files import cleanly with SHA-256 hashes and UTC timestamps.</td></tr>
+    <tr><td>TC-02</td><td>A file missing <code>source</code> and <code>severity_hint</code> is rejected with those names in the error; nothing is written.</td></tr>
+    <tr><td>TC-03</td><td>Host FIN-LAPTOP-12 + severity High returns exactly the matching alerts; other filters combine.</td></tr>
+    <tr><td>TC-04</td><td>Classifying ALT-1004 and adding a note survive a reconnect; the audit log holds old value, new value, analyst and time.</td></tr>
+    <tr><td>TC-05</td><td>4 alerts (one without a timestamp) + 2 notes sort chronologically; the missing one is isolated.</td></tr>
+    <tr><td>TC-06</td><td>Technical dossier and executive brief match the database (score, breakdown, MITRE tags, notes, timeline, next action).</td></tr>
+    <tr><td>TC-07</td><td>4 unlinked a.hassan alerts within 45 minutes are clustered, explained and turned into a populated case.</td></tr>
+    <tr><td>Brief H5</td><td>A case with exactly three alerts (imported out of order) shows them in chronological order.</td></tr>
+    <tr><td>Extra</td><td>Separate filter functions (date, severity, host, user, classification), schema, legacy migration, append-only hash chain, normalisation, 10 playbooks, PDF-style MITRE names, duplicates, risk formula, SLA targets, note types, offline imports, and the random generator (meets the brief, never repeats IDs, maps to MITRE, finds the chain).</td></tr>
+  </table>
+
+  <h2 style="margin-top:22px">12. Five-minute presentation script</h2>
+  <ol class="steps">
+    <li><b>Validation (Member 2):</b> click <b>Test validation</b> and show the clear missing-column error. Then <b>Generate new dataset</b> (tick “Clear current … first”).</li>
+    <li><b>Correlation (Member 3):</b> on Overview, open the FIN-LAPTOP-12 / a.hassan cluster, read “Why grouped”, click <b>Promote to case</b>.</li>
+    <li><b>Triage (Member 3):</b> in Alert Triage, open the PowerShell alert: MITRE T1059.001, tick the checklist, mark it True Positive in ✅ Decide, then click the 🖥️ Host pivot.</li>
+    <li><b>Case and timeline (Member 4):</b> show the score jump from 70 to 85 (P2 → P1) in the waterfall, the kill-chain strip, the timeline and the data-gap section.</li>
+    <li><b>Brief and audit (Members 4 and 5):</b> generate the Executive Brief and show the preview; finish on the Audit tab with the verified hash chain and the logged actions.</li>
+  </ol>
+</div>
+
+<!-- ============================ FAQ ============================ -->
+<div class="section">
+  <h2>13. Troubleshooting and FAQ</h2>
+  <table>
+    <tr><th style="width:36%">Problem / question</th><th>Answer</th></tr>
+    <tr><td>“Python was not found”</td><td>Install Python 3.10+ from python.org with “Add to PATH”, or use <code>py -3</code> instead of <code>python</code>.</td></tr>
+    <tr><td>Install fails on a university laptop</td><td>Your device policy may block package installs. Use the approved method from IT; do not bypass application control.</td></tr>
+    <tr><td>The page is blank or keeps reconnecting</td><td>Keep the terminal window open; closing it stops the app. Refresh the browser.</td></tr>
+    <tr><td>Importing the same file twice adds nothing</td><td>Correct: duplicate alert IDs are skipped to protect analyst work. Use <b>Generate new dataset</b> for fresh IDs.</td></tr>
+    <tr><td>An alert has no place on the timeline</td><td>Its timestamp is missing or invalid. It is listed in the Data gap box and on the Audit tab.</td></tr>
+    <tr><td>No clusters are suggested</td><td>Widen the time window, or the related alerts are already linked to cases.</td></tr>
+    <tr><td>SLA always shows On Track</td><td>The SLA clock starts at import time; freshly imported alerts have their full response time left.</td></tr>
+    <tr><td>Can I undo a reset?</td><td>No. Reset permanently deletes alerts, cases and notes (the audit trail stays). Download reports first.</td></tr>
+    <tr><td>Where is the data stored?</td><td>In <code>soc_triage.db</code> next to <code>app.py</code>. Delete it (with the app stopped) to start completely fresh.</td></tr>
+    <tr><td>Can the app block an attacker?</td><td>No, by design. All containment is advisory; the analyst follows approved procedures.</td></tr>
+  </table>
+
+  <div class="keep"><h2 style="margin-top:22px">14. Glossary</h2>
+  <table>
+    <tr><th style="width:26%">Term</th><th>Meaning</th></tr>
+    <tr><td>SOC</td><td>Security Operations Centre — the team that monitors and responds to security alerts.</td></tr>
+    <tr><td>Tier-1 / Tier-2</td><td>Tier-1 analysts triage alerts; Tier-2 analysts investigate confirmed incidents in depth.</td></tr>
+    <tr><td>SIEM / EDR / IDS</td><td>Security Information and Event Management; Endpoint Detection and Response; Intrusion Detection System — common alert sources.</td></tr>
+    <tr><td>True / False Positive</td><td>An alert that is really malicious / an alert about harmless activity.</td></tr>
+    <tr><td>MITRE ATT&amp;CK</td><td>A public catalogue of attacker tactics (goals, e.g. Execution) and techniques (methods, e.g. T1059.001 PowerShell).</td></tr>
+    <tr><td>Kill chain</td><td>The ordered stages of an attack, from initial access to command-and-control and impact.</td></tr>
+    <tr><td>MTTR</td><td>Mean time to respond — the average time until an analyst first acts on an alert.</td></tr>
+    <tr><td>SLA</td><td>Service Level Agreement — here, the maximum time allowed before an analyst first responds to an alert.</td></tr>
+    <tr><td>Correlation</td><td>Linking separate alerts that probably belong to the same attack.</td></tr>
+    <tr><td>Blast radius</td><td>Everything (alerts, hosts, accounts, cases) connected to one entity.</td></tr>
+    <tr><td>SHA-256</td><td>A cryptographic fingerprint; any change to the data produces a different hash.</td></tr>
+    <tr><td>Hash chain</td><td>Each log entry includes the previous entry's hash, so changing one entry breaks every hash after it.</td></tr>
+    <tr><td>RFC 5737 / RFC 1918</td><td>IP ranges reserved for documentation (192.0.2.x, 198.51.100.x, 203.0.113.x) and for private networks (10.x.x.x etc.), safe for training data.</td></tr>
+  </table></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOC Alert Triage &amp; Incident Case Manager — Presentation Guide</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root { --navy:#0b1f4d; --blue:#1d4ed8; --cyan:#0891b2; --ink:#0f172a; --muted:#475569; --line:#dbe3ee; --soft:#eff4ff;
+          --crit:#dc2626; --high:#ea580c; --med:#ca8a04; --low:#2563eb; --ok:#059669; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif; color: var(--ink); font-size: 12.5pt; line-height: 1.42; }
+  .slide { width: 297mm; height: 210mm; padding: 13mm 15mm 11mm; position: relative; page-break-after: always; break-after: page; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide::after { content: attr(data-n); position: absolute; right: 15mm; bottom: 6mm; font-size: 9pt; color: #94a3b8; }
+  .slide::before { content: "SOC Alert Triage & Incident Case Manager · Project 1"; position: absolute; left: 15mm; bottom: 6mm; font-size: 9pt; color: #94a3b8; }
+  .kicker { font-size: 9.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+  h1 { font-size: 30pt; margin: 2px 0 8px; letter-spacing: -.02em; color: var(--navy); line-height: 1.1; }
+  h2 { font-size: 21pt; margin: 2px 0 10px; color: var(--navy); letter-spacing: -.01em; }
+  h3 { font-size: 13.5pt; margin: 0 0 4px; color: var(--navy); }
+  p { margin: 4px 0; }
+  .lead { font-size: 14pt; color: var(--muted); margin-bottom: 10px; }
+  ul { margin: 4px 0 4px 18px; padding: 0; } li { margin: 3px 0; }
+  .grid { display: grid; gap: 10px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; background: #fff; }
+  .card.soft { background: var(--soft); border-color: #c7d7fe; }
+  .big { font-size: 26pt; font-weight: 800; color: var(--blue); line-height: 1; }
+  .icon { font-size: 22pt; line-height: 1; margin-bottom: 4px; }
+  .pipe { display: flex; align-items: stretch; gap: 8px; margin: 10px 0; }
+  .pipe .step { flex: 1; border-radius: 12px; padding: 12px; color: #fff; }
+  .pipe .arrow { align-self: center; font-size: 20pt; color: #94a3b8; font-weight: 800; }
+  .pipe .step b { display: block; font-size: 14pt; margin: 2px 0 4px; }
+  .pipe .step span { font-size: 10.5pt; opacity: .95; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.6pt; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .yes { color: var(--ok); font-weight: 800; }
+  .pair .shot { height: 76mm; object-fit: cover; object-position: top; }
+  .shot { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  .call { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 10pt; align-items: center; justify-content: center; margin-right: 6px; flex: none; }
+  .row { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0; }
+  .quote { border-left: 4px solid var(--blue); background: var(--soft); padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 11.5pt; }
+  .quote small { display: block; color: var(--muted); margin-top: 2px; font-size: 9.5pt; }
+  .say { border: 2px dashed var(--ok); background: #ecfdf5; border-radius: 12px; padding: 10px 14px; }
+  .say b { color: var(--ok); }
+  .no { font-size: 54pt; font-weight: 900; color: var(--crit); line-height: 1; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 9.5pt; font-weight: 700; color: #fff; }
+  .mono { font-family: Consolas, monospace; font-size: 10pt; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .cover { background: linear-gradient(135deg, #0b1f4d 0%, #1d4ed8 55%, #0891b2 100%); color: #fff; }
+  .cover::before, .cover::after { color: rgba(255,255,255,.6); }
+  .cover h1 { color: #fff; font-size: 38pt; }
+  .member { border-top: 5px solid var(--blue); }
+  .q { font-weight: 700; color: var(--navy); }
+  .a { color: var(--ink); margin-bottom: 7px; }
+  .tag { display: inline-block; font-size: 9pt; font-weight: 700; color: var(--blue); background: var(--soft); border-radius: 6px; padding: 1px 6px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<section class="slide cover" data-n="1">
+  <div style="margin-top:22mm">
+    <div class="kicker" style="color:#a5f3fc">UEL · EUE · Year Two CyberOps · Project 1</div>
+    <h1>SOC Alert Triage &amp;<br>Incident Case Manager</h1>
+    <p style="font-size:17pt;opacity:.95;max-width:200mm">Presentation guide — what we built, how it works, how to demo it, and how to answer questions.</p>
+  </div>
+  <div class="grid g4" style="margin-top:22mm;max-width:250mm">
+    <div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px"><b style="font-size:20pt">7 / 7</b><br>mandatory features</div>
+    <div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px"><b style="font-size:20pt">6 / 6</b><br>required test scenarios</div>
+    <div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px"><b style="font-size:20pt">32</b><br>automated tests passing</div>
+    <div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px"><b style="font-size:20pt">100%</b><br>offline · synthetic data</div>
+  </div>
+  <p style="margin-top:14mm;opacity:.85;font-size:11pt">Live: soc-alert-triage-manager.streamlit.app · Local: http://localhost:8501 · Full manual: docs/SOC_Workbench_User_Guide.pdf</p>
+</section>
+
+<!-- 2. PROBLEM -->
+<section class="slide" data-n="2">
+  <div class="kicker">Start here · 30 seconds</div>
+  <h2>The problem we solve</h2>
+  <p class="lead">A Security Operations Centre (SOC) gets alerts from many security tools. An analyst must decide quickly which ones matter.</p>
+  <div class="grid g3" style="margin-top:8px">
+    <div class="card"><div class="icon">🔔</div><h3>Too many alerts</h3><p>Email gateway, EDR, firewall, IDS, VPN and Windows logs all send alerts, all day.</p></div>
+    <div class="card"><div class="icon">✅</div><h3>Most are harmless</h3><p>Backups, scanners and admin scripts look suspicious but are approved work: <b>false positives</b>.</p></div>
+    <div class="card"><div class="icon">🧩</div><h3>Real attacks hide in pieces</h3><p>One attack shows up as several separate alerts. On their own each looks small.</p></div>
+  </div>
+  <div class="say" style="margin-top:14px"><b>Say:</b> “SOC analysts need one structured place to <b>review</b> alerts, <b>record decisions</b>, <b>group related alerts into an incident</b> and <b>export a report</b>. That is exactly what Project 1 asks for, and what we built.”</div>
+</section>
+
+<!-- 3. SOLUTION -->
+<section class="slide" data-n="3">
+  <div class="kicker">Our solution</div>
+  <h2>One sentence: from raw alerts to an incident report</h2>
+  <p class="lead">A local web dashboard (Python + Streamlit + SQLite) that follows the real analyst workflow, in five steps.</p>
+  <div class="pipe">
+    <div class="step" style="background:#1e3a8a"><span>Step 1</span><b>📥 Import</b><span>Load CSV/JSON, check columns, fix timestamps, fingerprint each record (SHA-256).</span></div><div class="arrow">→</div>
+    <div class="step" style="background:#1d4ed8"><span>Step 2</span><b>🧠 Correlate</b><span>Suggest groups of alerts that share a host, user or IP in a time window.</span></div><div class="arrow">→</div>
+    <div class="step" style="background:#0369a1"><span>Step 3</span><b>🔎 Triage</b><span>Read MITRE mapping + checklist, then mark True / False Positive or Needs Review.</span></div><div class="arrow">→</div>
+    <div class="step" style="background:#0e7490"><span>Step 4</span><b>📁 Case</b><span>Group alerts into an incident, score its priority, rebuild the timeline.</span></div><div class="arrow">→</div>
+    <div class="step" style="background:#047857"><span>Step 5</span><b>📤 Report</b><span>Export a technical dossier and a one-page executive brief.</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card soft"><h3>🔒 Safe by design</h3>No internet, no real systems, synthetic data only.</div>
+    <div class="card soft"><h3>🧑‍💼 Human in the loop</h3>The app suggests; the analyst decides. Nothing is blocked automatically.</div>
+    <div class="card soft"><h3>🧾 Every action logged</h3>A tamper-evident audit log records who changed what, and when.</div>
+  </div>
+</section>
+
+<!-- 4. ARCHITECTURE -->
+<section class="slide" data-n="4">
+  <div class="kicker">How it works</div>
+  <h2>Architecture — three simple layers</h2>
+  <div style="display:grid;grid-template-columns:1.25fr .75fr;gap:14px">
+    <div>
+      <div class="card" style="background:#eef2ff;border-color:#c7d2fe;text-align:center"><b>👤 Analyst in the browser</b> — clicks buttons, reads charts</div>
+      <div style="text-align:center;color:#94a3b8;font-weight:800">▼</div>
+      <div class="card" style="background:#e0f2fe;border-color:#bae6fd"><b>Layer 1 · Screens</b> — <span class="mono">app.py</span> + <span class="mono">ui/</span><br><span style="font-size:10.5pt">Sidebar · KPI bar · Tab 1 Overview · Tab 2 Triage · Tab 3 Cases · Tab 4 Audit</span></div>
+      <div style="text-align:center;color:#94a3b8;font-weight:800">▼</div>
+      <div class="card" style="background:#ecfdf5;border-color:#a7f3d0"><b>Layer 2 · Logic</b> — the five modules named in the brief<br>
+        <div class="grid g5" style="gap:6px;margin-top:6px;font-size:9.8pt">
+          <div class="card" style="padding:6px"><b>ingestion.py</b><br>import &amp; validate</div>
+          <div class="card" style="padding:6px"><b>triage_logic.py</b><br>filters &amp; SLA</div>
+          <div class="card" style="padding:6px"><b>correlation_engine.py</b><br>groups, MITRE, score</div>
+          <div class="card" style="padding:6px"><b>case_manager.py</b><br>cases, timeline, reports</div>
+          <div class="card" style="padding:6px"><b>database.py</b><br>storage &amp; audit</div>
+        </div></div>
+      <div style="text-align:center;color:#94a3b8;font-weight:800">▼</div>
+      <div class="card" style="background:#fff7ed;border-color:#fed7aa"><b>Layer 3 · Data</b> — <span class="mono">soc_triage.db</span> (SQLite file) + <span class="mono">knowledge_base/mitre_playbooks.json</span></div>
+    </div>
+    <div>
+      <h3>The database (5 tables)</h3>
+      <table>
+        <tr><th>Table</th><th>Stores</th></tr>
+        <tr><td><b>alerts</b></td><td>each alert + decision</td></tr>
+        <tr><td><b>cases</b></td><td>incidents, score, owner</td></tr>
+        <tr><td><b>case_alerts</b></td><td>which alert is in which case</td></tr>
+        <tr><td><b>notes</b></td><td>analyst notes with time</td></tr>
+        <tr><td><b>audit_log</b></td><td>who did what, old → new</td></tr>
+      </table>
+      <div class="say" style="margin-top:10px;font-size:11pt"><b>Say:</b> “The screens never touch the database directly. They call our five modules, so each team member owns one clear part.”</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DATA -->
+<section class="slide" data-n="5">
+  <div class="kicker">Input data</div>
+  <h2>The data: synthetic only, exactly the brief's fields</h2>
+  <div class="grid" style="grid-template-columns:1.05fr .95fr;gap:14px">
+    <div>
+      <table>
+        <tr><th>Field</th><th>Required</th><th>What we do with it</th></tr>
+        <tr><td>alert_id</td><td>Yes</td><td>Unique ID; duplicates are skipped</td></tr>
+        <tr><td>timestamp</td><td>Yes</td><td>Converted to UTC; bad ones kept and flagged</td></tr>
+        <tr><td>source</td><td>Yes</td><td>Which tool raised it (EDR, Firewall…)</td></tr>
+        <tr><td>event_type</td><td>Yes</td><td>Mapped to MITRE ATT&amp;CK</td></tr>
+        <tr><td>description</td><td>Yes</td><td>Shown to the analyst</td></tr>
+        <tr><td>severity_hint</td><td>Yes</td><td>Low/Medium/High/Critical → SLA timer</td></tr>
+        <tr><td>username</td><td>No</td><td>Blank → “Unknown”</td></tr>
+        <tr><td>host</td><td>No</td><td>Upper-cased; blank → “UNKNOWN”</td></tr>
+        <tr><td>source_ip</td><td>No</td><td>Checked; invalid values flagged</td></tr>
+      </table>
+      <p style="font-size:10pt;color:var(--muted)">The original row is always kept unchanged, with its SHA-256 fingerprint. Full list: docs/DATA_DICTIONARY.md</p>
+    </div>
+    <div>
+      <div class="card soft"><h3>🎲 Generate new dataset</h3>A new, different dataset on every click (30–37 alerts): new IDs, times, attacker and noise.</div>
+      <div class="card" style="margin-top:8px"><h3>📘 Reference dataset (36 alerts)</h3>Fixed file used by our tests and the demo, so results are repeatable.</div>
+      <div class="card" style="margin-top:8px"><h3>Every dataset contains</h3>
+        <ul style="font-size:11pt">
+          <li><b>Suspicious:</b> a 5-stage attack on <span class="mono">a.hassan</span> / <span class="mono">FIN-LAPTOP-12</span> + a brute-force burst</li>
+          <li><b>Routine:</b> normal background alerts</li>
+          <li><b>False positives:</b> approved backups, scanners, admin scripts</li>
+          <li><b>Edge cases:</b> missing / bad timestamp, blank fields</li>
+          <li><b>Safe IPs only:</b> 192.0.2.x · 198.51.100.x · 203.0.113.x · 10.x</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. REQUIREMENTS F -->
+<section class="slide" data-n="6">
+  <div class="kicker">Brief page 5 · section F</div>
+  <h2>All 7 mandatory requirements — done and tested</h2>
+  <table style="font-size:11.4pt">
+    <tr><th style="width:30%">Brief requirement</th><th>Where to show it in the app</th><th style="width:19%">Proof (test)</th><th style="width:6%"></th></tr>
+    <tr><td>Import and validate alert files</td><td>Sidebar → Upload / Generate / Test validation (clear error, nothing saved)</td><td>TC-01, TC-02</td><td class="yes">✔</td></tr>
+    <tr><td>Searchable / filterable table</td><td>Tab 2 → keyword + host, user, IP, severity, verdict, status, date filters</td><td>TC-03, filter tests</td><td class="yes">✔</td></tr>
+    <tr><td>Classify True Positive / False Positive / Needs Review</td><td>Tab 2 → inspector → ✅ Decide → Verdict</td><td>TC-04</td><td class="yes">✔</td></tr>
+    <tr><td>Update severity and investigation status</td><td>Same form: Analyst severity + Workflow status (New → Closed)</td><td>TC-04</td><td class="yes">✔</td></tr>
+    <tr><td>Create cases and associate multiple alerts</td><td>Tab 1 → Promote to case, or Tab 3 → Create case / Link alerts</td><td>TC-07, case tests</td><td class="yes">✔</td></tr>
+    <tr><td>Record analyst notes and timestamps</td><td>Alert notes (Tab 2) and case notes (Tab 3), each with time + author</td><td>TC-04, TC-05</td><td class="yes">✔</td></tr>
+    <tr><td>Chronological timeline + export case report</td><td>Tab 3 → 🕒 Attack timeline and 📤 Reports (HTML, Markdown, JSON, brief)</td><td>TC-05, TC-06</td><td class="yes">✔</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:10px">
+    <div class="card soft"><h3>Optional extensions (page 7) — both done</h3>✔ Dashboard totals by severity <b>and</b> status (Tab 1)<br>✔ Transparent, documented case-priority score (Tab 3)</div>
+    <div class="card soft"><h3>Safety rules (page 4, §3.3) — all followed</h3>✔ Synthetic data only &nbsp; ✔ No real accounts &nbsp; ✔ No automatic blocking &nbsp; ✔ Alerts treated as indicators, not proof</div>
+  </div>
+</section>
+
+<!-- 7. ROADMAP G -->
+<section class="slide" data-n="7">
+  <div class="kicker">Brief page 6 · section G</div>
+  <h2>The 11-step roadmap — every step completed</h2>
+  <div class="grid g2" style="gap:6px 22px;font-size:11.3pt">
+    <div class="row"><span class="call">1</span><div>Python project + <span class="mono">requirements.txt</span> <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">7</span><div>Classification, severity, status and notes saved in <b>SQLite</b> <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">2</span><div>≥ 20 synthetic alerts with routine, suspicious and false-positive examples (we have 36, or 30–37 generated) <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">8</span><div>Case with ID (INC-2026-001), title, owner, status and selected alert IDs <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">3</span><div>Loader checks required columns and shows a clear error <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">9</span><div>Timeline sorts alerts and notes; missing timestamps shown separately (“Data gap”) <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">4</span><div>Timestamps normalised, blank fields handled, original record preserved <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">10</span><div>Report with case summary, linked alerts, decisions, notes and next review action <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">5</span><div>Separate, tested filter functions: <span class="mono">filter_by_date / severity / host / user / classification</span> in triage_logic.py <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">11</span><div>Runs from a clean environment with README instructions (<span class="mono">install_dependencies.bat</span>, <span class="mono">run_app.bat</span>) <span class="yes">✔</span></div></div>
+    <div class="row"><span class="call">6</span><div>Alert-list screen + detail view for the selected alert <span class="yes">✔</span></div></div>
+  </div>
+  <div class="say" style="margin-top:12px"><b>Say:</b> “We followed the brief's roadmap step by step. For example, step 5 asks for separate filter functions, so <span class="mono">triage_logic.py</span> has one small function per filter, each with its own test.”</div>
+</section>
+
+<!-- 8. TESTS H -->
+<section class="slide" data-n="8">
+  <div class="kicker">Brief page 6 · section H · testing (10% of the mark)</div>
+  <h2>The 6 required test scenarios — expected vs actual</h2>
+  <table style="font-size:10.8pt">
+    <tr><th style="width:27%">Brief scenario</th><th style="width:34%">Our test (input)</th><th>Expected</th><th style="width:11%">Actual</th></tr>
+    <tr><td>Valid file imports and record count is correct</td><td>TC-01: 30-record CSV and JSON files</td><td>30 imported, each with a SHA-256 hash and UTC time</td><td class="yes">✔ PASS</td></tr>
+    <tr><td>Missing required field gives a clear message</td><td>TC-02: CSV without <i>source</i> and <i>severity_hint</i></td><td>Rejected; error names both columns; database unchanged</td><td class="yes">✔ PASS</td></tr>
+    <tr><td>Filtering by host returns only matching records</td><td>TC-03: host FIN-LAPTOP-12 (+ severity High)</td><td>Only ALT-1001, ALT-1002, ALT-1004</td><td class="yes">✔ PASS</td></tr>
+    <tr><td>Saved classification remains after restart</td><td>TC-04: ALT-1004 → True Positive, reconnect</td><td>Still True Positive; audit shows old → new + analyst</td><td class="yes">✔ PASS</td></tr>
+    <tr><td>A case with three alerts shows a chronological timeline</td><td>H5 test: 3 alerts imported out of order</td><td>Timeline ALT-1001 → 1002 → 1003</td><td class="yes">✔ PASS</td></tr>
+    <tr><td>Exported case details match the application</td><td>TC-06: export dossier + brief</td><td>Same score, MITRE tags, notes, timeline, next action</td><td class="yes">✔ PASS</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card soft"><div class="big">32 / 32</div>automated tests pass (normal, suspicious, invalid and edge-case data)</div>
+    <div class="card"><h3>Run them live</h3><span class="mono">.venv\Scripts\python.exe -m pytest -v</span><br><span style="font-size:10pt;color:var(--muted)">Each test uses its own temporary database.</span></div>
+    <div class="card"><h3>Also tested</h3>bad JSON · duplicates · invalid IPs · MITRE mapping · risk formula · SLA · audit tampering · random dataset rules</div>
+  </div>
+</section>
+
+<!-- 9. TAB 1 -->
+<section class="slide" data-n="9">
+  <div class="kicker">Screen tour · Tab 1</div>
+  <h2>Overview — the whole picture at a glance</h2>
+  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:14px">
+    <div class="pair"><img class="shot" src="images/01_overview.jpg"><img class="shot" style="margin-top:8px" src="images/02_overview_charts.jpg"></div>
+    <div>
+      <div class="row"><span class="call">1</span><div><b>KPI bar</b> (top, on every tab): total alerts, queue still to triage, true positives, open cases, P1 cases, SLA breaches.</div></div>
+      <div class="row"><span class="call">2</span><div><b>Live tiles &amp; charts</b> (refresh every 30 s): triage progress, <b>mean time to respond</b> with the longest wait, case-size gauges, verdicts, response time vs SLA, analyst activity, alerts over time with severity totals.</div></div>
+      <div class="row"><span class="call">3</span><div><b>Suggested incident clusters:</b> alerts that share a host, user or IP within the time window. Each card says <i>why</i> they were grouped.</div></div>
+      <div class="row"><span class="call">4</span><div><b>Promote to case</b> turns a cluster into an incident case in one click (top 10 shown, duplicates hidden).</div></div>
+      <div class="say" style="margin-top:8px;font-size:11pt"><b>Say:</b> “Five alerts from four different tools all involve a.hassan on FIN-LAPTOP-12 within 45 minutes. Alone they look small; together they are one attack.”</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. TAB 2 -->
+<section class="slide" data-n="10">
+  <div class="kicker">Screen tour · Tab 2</div>
+  <h2>Alert Triage — find, understand, decide</h2>
+  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:14px">
+    <div class="pair"><img class="shot" src="images/05_triage_queue.jpg"><img class="shot" style="margin-top:8px" src="images/06_playbook.jpg"></div>
+    <div>
+      <div class="row"><span class="call">1</span><div><b>Filters</b> combine: keyword, host, user, IP, severity, verdict, status, date.</div></div>
+      <div class="row"><span class="call">2</span><div><b>Click a row</b> to open the alert in the inspector: description, badges, SLA countdown.</div></div>
+      <div class="row"><span class="call">3</span><div><b>🧭 Pivot:</b> click the Host, User or IP button to see every related alert (blast radius).</div></div>
+      <div class="row"><span class="call">4</span><div><b>🎯 MITRE:</b> attack stage + 3-step checklist to rule out a false positive.</div></div>
+      <div class="row"><span class="call">5</span><div><b>✅ Decide:</b> verdict, severity, status + timestamped note → saved to SQLite and the audit log.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. TAB 3 -->
+<section class="slide" data-n="11">
+  <div class="kicker">Screen tour · Tab 3</div>
+  <h2>Case Manager — priority you can explain</h2>
+  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:14px">
+    <div class="pair"><img class="shot" src="images/08_case_score.jpg"><img class="shot" style="margin-top:8px" src="images/09_timeline.jpg"></div>
+    <div>
+      <h3>Case priority score (0–100)</h3>
+      <table style="font-size:10.4pt">
+        <tr><td>Highest severity</td><td>Critical 40 · High 30 · Medium 15 · Low 5</td></tr>
+        <tr><td>Extra alerts</td><td>+5 each (max +20)</td></tr>
+        <tr><td>Different tools</td><td>+10 if 2 or more</td></tr>
+        <tr><td>True Positive</td><td>+15 (−20 if all False Positive)</td></tr>
+        <tr><td>Critical asset</td><td>+15</td></tr>
+      </table>
+      <p style="margin-top:6px"><span class="pill" style="background:var(--crit)">P1 ≥ 75</span> <span class="pill" style="background:var(--high)">P2 ≥ 50</span> <span class="pill" style="background:var(--med)">P3 ≥ 25</span> <span class="pill" style="background:var(--low)">P4 &lt; 25</span></p>
+      <div class="say" style="margin-top:8px;font-size:11pt"><b>Say:</b> “40 + 20 + 10 = 70, so P2. When I mark one alert True Positive it gets +15 → 85, P1. The waterfall chart shows every point.”</div>
+      <p style="font-size:10.5pt;margin-top:6px">Timeline: alerts and notes in time order, attack stages on top; records without a valid time go into a separate <b>Data gap</b> box.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12. REPORTS + AUDIT -->
+<section class="slide" data-n="12">
+  <div class="kicker">Screen tour · Reports and Tab 4</div>
+  <h2>Reports and the audit trail</h2>
+  <div class="grid g2" style="gap:14px">
+    <div><img class="shot" src="images/12_executive_brief.png" style="height:118mm;object-fit:cover;object-position:top"><p style="font-size:10.5pt;margin-top:4px"><b>📤 Reports:</b> Executive Brief (1 page for managers) + Technical Dossier in HTML, Markdown, JSON (hashes, timeline, notes, audit history).</p></div>
+    <div><img class="shot" src="images/11_audit.jpg"><p style="font-size:10.5pt;margin-top:6px"><b>🧾 Audit tab:</b> green banner = audit chain verified. Every import, decision, note, link, pivot and export is listed with analyst, old value and new value. <b>Data health</b> shows bad timestamps, blank fields and bad IPs. Problem records are kept, never silently deleted.</p>
+    <div class="say" style="font-size:11pt"><b>Say:</b> “Each audit entry includes the previous entry's hash. If someone edits the database directly, the chain breaks and the banner turns red.”</div></div>
+  </div>
+</section>
+
+<!-- 13. EVENT VIEWER -->
+<section class="slide" data-n="13">
+  <div class="kicker">Frequently asked</div>
+  <h2>Do we need to integrate Windows Event Viewer?</h2>
+  <div class="grid" style="grid-template-columns:.62fr 1.38fr;gap:16px">
+    <div class="card" style="text-align:center;border:2px solid var(--crit);background:#fef2f2">
+      <div class="no">NO</div>
+      <p style="font-size:13pt;font-weight:700;color:#991b1b;margin-top:6px">It is not required for Project 1, and connecting live Windows logs would break the brief's rules.</p>
+    </div>
+    <div>
+      <div class="quote">“Use synthetic CSV/JSON alerts … <b>No connection to real security systems.</b>”<small>Project 1, section C (page 5)</small></div>
+      <div class="quote">“Use synthetic datasets … <b>Do not use real</b> student, staff, customer, financial or institutional <b>data</b>.”<small>Common requirements, section 3.3 (page 4)</small></div>
+      <div class="quote">“Use instructor-provided CSV exports <b>rather than collecting live Windows event channels</b>.”<small>Project 8 — even the Windows Event Log project says this (page 25)</small></div>
+      <p style="font-size:10.5pt;color:var(--muted)">Windows Event Log analysis is a separate project (Project 8). Section 4 of the brief says projects should not be treated as interchangeable.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:8px">
+    <div class="card soft"><h3>What we do instead</h3>Our generated data uses real Windows Event IDs inside invented alerts: <b>4625</b> failed logon · <b>4672</b> special privileges · <b>4732</b> added to admin group · <b>5140</b> network share · <b>4104</b> PowerShell. It looks like Windows telemetry, but every value is fake.</div>
+    <div class="say"><b>If asked, say:</b> “Real Event Viewer logs contain real usernames, computer names and IPs. The brief only allows synthetic data and no connection to real systems, so we simulate Windows events instead. If our instructor provides a Windows event CSV export, it can be converted to our alert columns and imported.”</div>
+  </div>
+</section>
+
+<!-- 14. TEAM ROLES -->
+<section class="slide" data-n="14">
+  <div class="kicker">Brief page 6 · section I · individual accountability</div>
+  <h2>Who presents what — each member explains their own code</h2>
+  <div class="grid g5" style="gap:8px">
+    <div class="card member"><span class="tag">Member 1</span><h3>Structure &amp; integration</h3><p style="font-size:10.4pt"><b>Files:</b> app.py, ui/actions.py, ui/settings.py, requirements.txt, README</p><p style="font-size:10.4pt"><b>Explains:</b> architecture, how the tabs call the modules, how to install and run.</p></div>
+    <div class="card member" style="border-top-color:var(--cyan)"><span class="tag">Member 2</span><h3>Import &amp; validation</h3><p style="font-size:10.4pt"><b>Files:</b> ingestion.py, core/ingestion.py, core/scenario_generator.py, data/</p><p style="font-size:10.4pt"><b>Explains:</b> required columns, UTC timestamps, SHA-256, duplicates, the random generator.</p></div>
+    <div class="card member" style="border-top-color:var(--ok)"><span class="tag">Member 3</span><h3>Filtering &amp; classification</h3><p style="font-size:10.4pt"><b>Files:</b> triage_logic.py, core/filters.py, correlation_engine.py, core/scoring.py, knowledge_base/</p><p style="font-size:10.4pt"><b>Explains:</b> filter functions, MITRE mapping, clusters, the score formula.</p></div>
+    <div class="card member" style="border-top-color:var(--high)"><span class="tag">Member 4</span><h3>Cases, storage &amp; export</h3><p style="font-size:10.4pt"><b>Files:</b> case_manager.py, database.py, core/database.py, core/reporting.py</p><p style="font-size:10.4pt"><b>Explains:</b> 5 tables, saving decisions, timeline, reports, audit hash chain.</p></div>
+    <div class="card member" style="border-top-color:#7c3aed"><span class="tag">Member 5</span><h3>Interface &amp; tests</h3><p style="font-size:10.4pt"><b>Files:</b> ui/ screens (overview, triage, cases, audit), tests/test_suite.py, docs/</p><p style="font-size:10.4pt"><b>Explains:</b> the dashboard, running the 32 tests, expected vs actual results.</p></div>
+  </div>
+  <div class="say" style="margin-top:12px"><b>Remember:</b> the brief says “each student should explain at least one module/function they implemented and answer a question about its operation or testing.” Open your own file and walk through one function, e.g. Member 3 → <span class="mono">filter_by_host()</span>, Member 4 → <span class="mono">build_case_timeline()</span>.</div>
+</section>
+
+<!-- 15. DEMO SCRIPT -->
+<section class="slide" data-n="15">
+  <div class="kicker">The live demo · 5 minutes</div>
+  <h2>Demo script — follow it click by click</h2>
+  <table style="font-size:11.2pt">
+    <tr><th style="width:9%">Time</th><th style="width:13%">Who</th><th>Click</th><th style="width:34%">What to say</th></tr>
+    <tr><td>0:00</td><td>Member 1</td><td>Show the app, header pills and KPI bar.</td><td>“Offline SOC workstation, synthetic data, every action audited.”</td></tr>
+    <tr><td>0:30</td><td>Member 2</td><td>Sidebar → <b>🧪 Test validation</b> → error. Then tick “Clear first” → <b>🎲 Generate new dataset</b>.</td><td>“Bad files are rejected with a clear message. Good data is normalised and hashed.”</td></tr>
+    <tr><td>1:30</td><td>Member 3</td><td>Tab 1 → open the FIN-LAPTOP-12 / a.hassan cluster → <b>Promote to case</b>.</td><td>“Same user, host and IP within 45 minutes: one attack, five alerts.”</td></tr>
+    <tr><td>2:15</td><td>Member 3</td><td>Tab 2 → filter host FIN-LAPTOP-12 → open the PowerShell alert → MITRE tab → tick checklist → mark <b>True Positive</b> → Save.</td><td>“MITRE T1059.001 Execution. We check for false positives before deciding.”</td></tr>
+    <tr><td>3:15</td><td>Member 4</td><td>Tab 3 → score went 70 → 85 (P1) → Attack timeline → add a case note.</td><td>“Every point of the score is explained; the timeline rebuilds the attack.”</td></tr>
+    <tr><td>4:00</td><td>Member 4</td><td>Reports → <b>Generate</b> Executive Brief → preview.</td><td>“One page for managers; technical dossier for investigators.”</td></tr>
+    <tr><td>4:30</td><td>Member 5</td><td>Tab 4 → audit chain verified, our actions listed. Optional: run <span class="mono">pytest</span>.</td><td>“32 automated tests pass, including all 6 required scenarios.”</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:10px;font-size:11pt">
+    <div class="card soft"><b>Before the demo:</b> run <span class="mono">run_app.bat</span>, open http://localhost:8501, type your name in the sidebar.</div>
+    <div class="card soft"><b>Backup plan:</b> the online version, or <b>📘 Load reference dataset</b> for fixed IDs (ALT-1001…).</div>
+    <div class="card soft"><b>Tip:</b> zoom the browser to 110–125% so the room can read it.</div>
+  </div>
+</section>
+
+<!-- 16. Q&A -->
+<section class="slide" data-n="16">
+  <div class="kicker">Be ready</div>
+  <h2>Questions the examiners may ask — short answers</h2>
+  <div class="grid g2" style="gap:4px 22px;font-size:11pt">
+    <div><div class="q">Does the app decide if an alert is malicious?</div><div class="a">No. It shows evidence, MITRE context and a checklist; the analyst decides. Alerts are indicators, not proof.</div></div>
+    <div><div class="q">What happens with a bad file?</div><div class="a">It is rejected with the exact missing columns named, and nothing is written (TC-02).</div></div>
+    <div><div class="q">What about a missing timestamp?</div><div class="a">The row is kept and flagged, and shown in a separate “Data gap” box. We never guess its time.</div></div>
+    <div><div class="q">How do you prove evidence was not changed?</div><div class="a">Each original record has a SHA-256 hash. The audit log is a hash chain, so edits break it.</div></div>
+    <div><div class="q">How does correlation work?</div><div class="a">Unlinked alerts with the same host, user or IP whose times fit in the chosen window (default 60 min).</div></div>
+    <div><div class="q">Why SQLite?</div><div class="a">It's local, needs no server, works offline, keeps data after a restart, and supports transactions.</div></div>
+    <div><div class="q">What are your false positives?</div><div class="a">Approved backups, the vulnerability scanner and signed admin scripts, labelled so analysts can close them.</div></div>
+    <div><div class="q">What is MITRE ATT&amp;CK?</div><div class="a">A public catalogue of attacker goals (tactics) and methods (techniques), e.g. T1059.001 PowerShell.</div></div>
+    <div><div class="q">What is an SLA / MTTR here?</div><div class="a">SLA = time allowed for the first response (Critical 15 min … Low 24 h). MTTR = our measured average; the tile shows it live.</div></div>
+    <div><div class="q">Why not Event Viewer or real logs?</div><div class="a">The brief requires synthetic data and no connection to real systems (see the Event Viewer page).</div></div>
+  </div>
+</section>
+
+<!-- 17. LIMITATIONS -->
+<section class="slide" data-n="17">
+  <div class="kicker">Honest results · brief asks for limitations</div>
+  <h2>Limitations and future improvements</h2>
+  <div class="grid g2" style="gap:14px">
+    <div class="card"><h3>Current limitations</h3>
+      <ul style="font-size:11.3pt">
+        <li><b>No login:</b> the analyst name is typed, not authenticated.</li>
+        <li><b>SLA clock</b> starts at import time, not at detection time.</li>
+        <li><b>Correlation</b> needs exact matches on one entity; it can miss an attacker who changes host or account.</li>
+        <li><b>The score</b> does not weigh how far the attack progressed (a full chain reaching C2 is P2 until confirmed).</li>
+        <li><b>Single user:</b> one local SQLite file, no concurrent analysts.</li>
+        <li><b>Audit chain</b> is tamper-<i>evident</i>, not tamper-proof: someone could rewrite the whole file.</li>
+        <li><b>Synthetic data</b> is cleaner than real SOC noise, so real false-positive rates would be higher.</li>
+      </ul></div>
+    <div class="card soft"><h3>Future improvements</h3>
+      <ul style="font-size:11.3pt">
+        <li>User login with roles (Tier-1 / Tier-2 / manager).</li>
+        <li>Kill-chain-aware scoring: more points as attack stages progress.</li>
+        <li>Manager metrics: mean time to respond (MTTR) and false-positive rate per detection rule.</li>
+        <li>Import of instructor-provided Windows event CSV exports.</li>
+        <li>Store the latest audit hash outside the database (e.g. printed in reports) to detect a full rewrite.</li>
+      </ul></div>
+  </div>
+  <div class="say" style="margin-top:12px"><b>Say:</b> “We know where our tool stops. These limits are documented, and each has a clear next step.” Examiners reward honesty here.</div>
+</section>
+
+<!-- 18. MARKING -->
+<section class="slide" data-n="18">
+  <div class="kicker">Brief page 33 · assessment</div>
+  <h2>How our project meets the marking framework</h2>
+  <table style="font-size:11.2pt">
+    <tr><th style="width:26%">Component</th><th style="width:8%">Weight</th><th>Our evidence</th></tr>
+    <tr><td>Working software implementation</td><td>25%</td><td>Runs locally and online; all 7 mandatory features work; code split into the brief's five modules + one file per screen.</td></tr>
+    <tr><td>Innovation and contribution</td><td>15%</td><td>Smart correlation clusters · MITRE ATT&amp;CK playbooks · explainable priority score with waterfall chart · SLA timers · hash-chained audit log · new random dataset per click · executive brief.</td></tr>
+    <tr><td>Cybersecurity logic &amp; CyberOps understanding</td><td>30%</td><td>Correct MITRE mapping, false-positive checklists, entity pivot / blast radius, kill-chain timeline, human-in-the-loop, evidence hashing.</td></tr>
+    <tr><td>Testing and validation</td><td>10%</td><td>32 automated tests: normal, suspicious, invalid and edge-case data; all 6 brief scenarios with expected vs actual.</td></tr>
+    <tr><td>Technical documentation</td><td>15%</td><td>User guide PDF (25 pages, screenshots), data dictionary, README, compliance matrix, this presentation guide.</td></tr>
+    <tr><td>Demonstration and communication</td><td>5%</td><td>Five-minute script with a speaking part for every member; prepared answers to likely questions.</td></tr>
+  </table>
+  <div class="say" style="margin-top:12px"><b>Closing line:</b> “We built a working SOC tool that takes an analyst from raw alerts to an explainable incident report — offline, safe, tested and fully auditable. Thank you.”</div>
+</section>
+
+</body>
+</html>

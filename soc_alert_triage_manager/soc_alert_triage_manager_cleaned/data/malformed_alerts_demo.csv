@@ -1,0 +1,3 @@
+alert_id,timestamp,username,host,source_ip,event_type,description
+BAD-0001,2026-12-07T08:00:00Z,a.hassan,FIN-LAPTOP-12,198.51.100.41,PowerShell_Encoded_Cmd,Synthetic malformed record for TC-02: the source and severity_hint columns are intentionally missing.
+BAD-0002,2026-12-07T08:05:00Z,svc_sql,CORE-DC-01,10.20.4.15,Brute_Force_RDP,Synthetic malformed record for TC-02: the file must be rejected before any write to SQLite.
