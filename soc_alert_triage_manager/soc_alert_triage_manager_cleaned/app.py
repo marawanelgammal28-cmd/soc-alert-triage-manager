@@ -55,7 +55,7 @@ if not alerts:
 # 4. The four workspaces required by the brief.
 tab_overview, tab_triage, tab_cases, tab_audit = st.tabs([
     "📊 SOC Executive Overview & KPIs",
-    "🔎 Alert Triage & Entity Inspector",
+    " Alert Triage & Entity Inspector",
     "📁 Incident Case Manager & Attack Timeline",
     "🧾 Audit Log & Data Health",
 ])
